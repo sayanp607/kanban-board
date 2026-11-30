@@ -79,19 +79,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!task || !onDelete) return;
-    if (window.confirm(`Are you sure you want to delete "${task.title}"?`)) {
-      try {
-        setIsSubmitting(true);
-        await onDelete(task.id);
-        onClose();
-      } catch (err: any) {
-        setError(err.message || "Failed to delete task.");
-      } finally {
-        setIsSubmitting(false);
-      }
-    }
+    onDelete(task.id);
   };
 
   return (

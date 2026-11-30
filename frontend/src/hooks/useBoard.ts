@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Task, COLUMNS, ColumnStatus, ToastMessage, BoardEvent } from "../types";
+import { FeedbackEvent } from "../components/FeedbackAnimation";
 import {
   fetchBoard,
   createTaskApi,
@@ -15,9 +16,25 @@ export function useBoard() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [feedbackEvent, setFeedbackEvent] = useState<FeedbackEvent | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
   const [simulatedFailure, setSimulatedFailureState] = useState<boolean>(
     isLocalSimulatedFailure()
   );
+
+  const triggerFeedback = useCallback((type: FeedbackEvent["type"]) => {
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    setFeedbackEvent({
+      id: `${type}-${Date.now()}`,
+      type,
+    });
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedbackEvent(null);
+      feedbackTimerRef.current = null;
+    }, 1600);
+  }, []);
 
   // Keep a ref of tasks for synchronous reading inside async handlers / event callbacks
   const tasksRef = useRef<Task[]>([]);
@@ -266,6 +283,7 @@ export function useBoard() {
         const created = await createTaskApi(taskData);
         // Replace temporary task with confirmed server task
         setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)));
+        triggerFeedback("created");
         addToast("success", "Task Created", `"${created.title}" added to ${created.status}.`);
       } catch (err: any) {
         // Rollback
@@ -278,7 +296,7 @@ export function useBoard() {
         throw err;
       }
     },
-    [addToast]
+    [addToast, triggerFeedback]
   );
 
   // 4. Optimistic Task Deletion
@@ -292,6 +310,7 @@ export function useBoard() {
 
       try {
         await deleteTaskApi(taskId);
+        triggerFeedback("deleted");
         addToast(
           "success",
           "Task Deleted",
@@ -308,7 +327,7 @@ export function useBoard() {
         throw err;
       }
     },
-    [addToast]
+    [addToast, triggerFeedback]
   );
 
   return {
@@ -317,6 +336,7 @@ export function useBoard() {
     loading,
     isConnected,
     toasts,
+    feedbackEvent,
     simulatedFailure,
     activeEditingTaskIdRef,
     moveTask,

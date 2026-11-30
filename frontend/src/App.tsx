@@ -5,6 +5,8 @@ import { Header } from "./components/Header";
 import { FilterBar } from "./components/FilterBar";
 import { Board } from "./components/Board";
 import { TaskModal } from "./components/TaskModal";
+import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
+import { FeedbackAnimation } from "./components/FeedbackAnimation";
 import { Toast } from "./components/Toast";
 import { ColumnStatus, Task } from "./types";
 import { Loader2 } from "lucide-react";
@@ -15,6 +17,7 @@ export const App: React.FC = () => {
     loading,
     isConnected,
     toasts,
+    feedbackEvent,
     simulatedFailure,
     activeEditingTaskIdRef,
     moveTask,
@@ -31,6 +34,7 @@ export const App: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTask, setModalTask] = useState<Task | null>(null);
   const [defaultColumn, setDefaultColumn] = useState<ColumnStatus>("Backlog");
+  const [taskPendingDelete, setTaskPendingDelete] = useState<Task | null>(null);
 
   // Derive unique assignees from all tasks
   const assignees = useMemo(() => {
@@ -99,10 +103,23 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleDeleteTask = async (id: string, e: React.MouseEvent) => {
+  const handleRequestDeleteTask = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm("Are you sure you want to delete this task?")) {
-      await deleteTask(id);
+    const target = tasks.find((t) => t.id === id);
+    if (target) {
+      setTaskPendingDelete(target);
+    }
+  };
+
+  const handleConfirmDelete = async (task: Task) => {
+    setTaskPendingDelete(null);
+    if (modalTask?.id === task.id) {
+      handleCloseModal();
+    }
+    try {
+      await deleteTask(task.id);
+    } catch {
+      // Error toast & rollback already handled inside useBoard
     }
   };
 
@@ -158,7 +175,7 @@ export const App: React.FC = () => {
             filteredTasks={filteredTasks}
             onMoveTask={moveTask}
             onTaskClick={handleOpenEditModal}
-            onDeleteTask={handleDeleteTask}
+            onDeleteTask={handleRequestDeleteTask}
             onAddTaskToColumn={handleOpenCreateModal}
           />
         </div>
@@ -171,8 +188,25 @@ export const App: React.FC = () => {
         defaultStatus={defaultColumn}
         onClose={handleCloseModal}
         onSave={handleSaveModal}
-        onDelete={modalTask ? async (id) => { await deleteTask(id); } : undefined}
+        onDelete={
+          modalTask
+            ? async (id) => {
+                const target = tasks.find((t) => t.id === id) || modalTask;
+                setTaskPendingDelete(target);
+              }
+            : undefined
+        }
       />
+
+      {/* Custom Bauhaus Delete Confirmation Popup */}
+      <DeleteConfirmModal
+        task={taskPendingDelete}
+        onCancel={() => setTaskPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
+      {/* Joy (Create) / Sorrow (Delete) Micro-Animation */}
+      <FeedbackAnimation event={feedbackEvent} />
 
       {/* Toast Alerts Container */}
       <Toast toasts={toasts} onClose={removeToast} />

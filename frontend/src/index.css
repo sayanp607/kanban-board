@@ -37,6 +37,94 @@ body {
   border-left: 16px solid transparent;
 }
 
+/* Bauhaus Create (Joy) & Delete (Sorrow) Micro-Animations */
+@keyframes bauhausBadgePop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
+  }
+  30% {
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes confettiParticle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.65), calc(var(--ty) * 0.65)) rotate(calc(var(--rot) * 0.5)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), calc(var(--ty) + 28px)) rotate(var(--rot)) scale(0.7);
+  }
+}
+
+@keyframes sorrowDrift {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.9);
+  }
+}
+
+@keyframes tearFall {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.8);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.75);
+  }
+}
+
+.animate-bauhaus-pop {
+  animation: bauhausBadgePop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-confetti {
+  animation: confettiParticle 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sorrow-drift {
+  animation: sorrowDrift 1.5s ease-in-out forwards;
+}
+
+.animate-tear-fall {
+  animation: tearFall 1.3s ease-in forwards;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
