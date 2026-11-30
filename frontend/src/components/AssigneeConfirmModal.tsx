@@ -102,10 +102,20 @@ export const AssigneeConfirmModal: React.FC<AssigneeConfirmModalProps> = ({
           </p>
 
           <p className="text-zinc-600 leading-relaxed">
-            <strong>{pending.otherTaskCount}</strong> other{" "}
-            {pending.otherTaskCount === 1 ? "task is" : "tasks are"} currently
-            assigned to <strong>{pending.oldName}</strong>. Did you want to fix
-            a typo everywhere or add a new person?
+            {pending.otherTaskCount > 0 ? (
+              <>
+                <strong>{pending.otherTaskCount}</strong> other{" "}
+                {pending.otherTaskCount === 1 ? "task is" : "tasks are"} currently
+                assigned to <strong>{pending.oldName}</strong>. Did you want to
+                fix a typo everywhere or add a new person?
+              </>
+            ) : (
+              <>
+                This is the only task assigned to{" "}
+                <strong>{pending.oldName}</strong>. Confirm whether you want to
+                rename it or create a new assignee.
+              </>
+            )}
           </p>
 
           {/* Action choices */}
@@ -123,7 +133,7 @@ export const AssigneeConfirmModal: React.FC<AssigneeConfirmModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-zinc-600 mt-1">
-                Updates all {pending.otherTaskCount + 1} tasks to &ldquo;{pending.newName}&rdquo; (replaces the old name).
+                Updates {pending.otherTaskCount > 0 ? `all ${pending.otherTaskCount + 1} tasks` : "this task"} to &ldquo;{pending.newName}&rdquo; (replaces the old name).
               </p>
             </button>
 
@@ -142,7 +152,9 @@ export const AssigneeConfirmModal: React.FC<AssigneeConfirmModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-zinc-600 mt-1">
-                Only assigns &ldquo;{pending.newName}&rdquo; to this task and keeps &ldquo;{pending.oldName}&rdquo; on other tasks.
+                {pending.otherTaskCount > 0
+                  ? `Only assigns "${pending.newName}" to this task and keeps "${pending.oldName}" on other tasks.`
+                  : `Assigns "${pending.newName}" to this task as a separate assignee.`}
               </p>
             </button>
           </div>

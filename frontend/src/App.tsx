@@ -116,8 +116,7 @@ export const App: React.FC = () => {
       if (
         oldName &&
         oldName !== "Unassigned" &&
-        newName !== oldName &&
-        otherTaskCount > 0
+        newName !== oldName
       ) {
         setPendingAssigneeChange({
           taskId: modalTask.id,
