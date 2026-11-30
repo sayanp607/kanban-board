@@ -162,6 +162,9 @@ export const App: React.FC = () => {
   const handleRenameAssigneeAll = async (pending: PendingAssigneeChange) => {
     await updateTask(pending.taskId, pending.taskData);
     await renameAssignee(pending.oldName, pending.newName);
+    if (filters.assignee === pending.oldName) {
+      updateFilter("assignee", pending.newName);
+    }
     setPendingAssigneeChange(null);
     handleCloseModal();
   };
