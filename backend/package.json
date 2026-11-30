@@ -1,0 +1,23 @@
+{
+  "name": "collaborative-kanban-backend",
+  "version": "1.0.0",
+  "description": "Collaborative Kanban Board Backend with Node.js, Express, SQLite, and SSE",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "collaborative-kanban-root": "file:..",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
