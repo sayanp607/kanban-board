@@ -4,6 +4,10 @@
 
 A real-time, multi-user Kanban board application designed with optimistic UI updates, Server-Sent Events (SSE) synchronization, conflict reconciliation, and instant state rollback upon network or API failure.
 
+### Live Demos
+- **Vercel + Render (HTTPS):** https://kanbanboard-khaki.vercel.app/ *(first load may take ~30s while the free Render backend wakes up)*
+- **AWS EC2 (Docker Compose):** http://3.27.33.143/
+
 ---
 
 ## 1. How to Install and Run the Project
