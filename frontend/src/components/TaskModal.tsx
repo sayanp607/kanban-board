@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Task, ColumnStatus, COLUMNS, Priority } from "../types";
-import { X, Trash2, Clock, User, Flag, AlignLeft, Layers } from "lucide-react";
+import { X, Trash2, Clock, User, Flag, AlignLeft, Layers, ChevronDown } from "lucide-react";
 
 interface TaskModalProps {
   isOpen: boolean;
   task: Task | null;
   defaultStatus?: ColumnStatus;
+  assignees?: string[];
   onClose: () => void;
   onSave: (taskData: {
     title: string;
@@ -21,6 +22,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   isOpen,
   task,
   defaultStatus = "Backlog",
+  assignees = [],
   onClose,
   onSave,
   onDelete,
@@ -31,6 +33,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [assignee, setAssignee] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [status, setStatus] = useState<ColumnStatus>(defaultStatus);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,19 +175,72 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </div>
           </div>
 
-          {/* Assignee */}
-          <div>
+          {/* Assignee with dynamic suggestions dropdown */}
+          <div className="relative">
             <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-zinc-600" />
               <span>Assignee</span>
             </label>
-            <input
-              type="text"
-              placeholder="e.g. Alice Smith"
-              value={assignee}
-              onChange={(e) => setAssignee(e.target.value)}
-              className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Select existing or type new name..."
+                value={assignee}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
+                onChange={(e) => {
+                  setAssignee(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                className="w-full bg-white border-[1.5px] border-zinc-900 pl-3 pr-8 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
+              />
+              {assignees.length > 0 && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setShowSuggestions((prev) => !prev);
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 p-0.5"
+                  title="Show existing assignees"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {showSuggestions && (() => {
+              const query = assignee.trim().toLowerCase();
+              const matches = assignees.filter(
+                (name) =>
+                  name.toLowerCase().includes(query) &&
+                  name.toLowerCase() !== query
+              );
+              if (matches.length === 0) return null;
+              return (
+                <ul className="absolute z-20 left-0 right-0 mt-1 max-h-40 overflow-y-auto bg-white border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b]">
+                  {matches.map((name) => (
+                    <li key={name}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setAssignee(name);
+                          setShowSuggestions(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-[#F4C430] flex items-center justify-between transition-colors"
+                      >
+                        <span>{name}</span>
+                        <span className="text-[10px] font-bold uppercase text-zinc-500">
+                          Existing
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
           </div>
 
           {/* Description */}

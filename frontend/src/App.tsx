@@ -186,6 +186,7 @@ export const App: React.FC = () => {
         isOpen={isModalOpen}
         task={modalTask}
         defaultStatus={defaultColumn}
+        assignees={assignees}
         onClose={handleCloseModal}
         onSave={handleSaveModal}
         onDelete={
