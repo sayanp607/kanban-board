@@ -152,6 +152,29 @@ router.delete("/tasks/:id", (req: Request, res: Response) => {
   res.json({ success: true, id });
 });
 
+// PATCH /api/assignees/rename - Rename an assignee across all tasks
+router.patch("/assignees/rename", (req: Request, res: Response) => {
+  const senderId = (req.headers["x-client-id"] as string) || undefined;
+  const { oldName, newName } = req.body;
+
+  if (!oldName || !newName || !String(newName).trim()) {
+    res.status(400).json({ error: "oldName and newName are required." });
+    return;
+  }
+
+  const updatedTasks = db.renameAssignee(String(oldName).trim(), String(newName).trim());
+
+  for (const task of updatedTasks) {
+    sseManager.broadcast({
+      type: "TASK_UPDATED",
+      task,
+      senderId,
+    });
+  }
+
+  res.json({ updatedCount: updatedTasks.length, tasks: updatedTasks });
+});
+
 // Optional dev route to toggle chaos failure mode on/off
 router.post("/chaos/toggle", (req: Request, res: Response) => {
   const enable = req.body.enabled !== undefined ? Boolean(req.body.enabled) : !simulatedFailureMode;

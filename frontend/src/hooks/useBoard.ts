@@ -6,6 +6,7 @@ import {
   createTaskApi,
   updateTaskApi,
   deleteTaskApi,
+  renameAssigneeApi,
   CLIENT_ID,
   isLocalSimulatedFailure,
   setLocalSimulatedFailure,
@@ -331,6 +332,40 @@ export function useBoard() {
     [addToast, triggerFeedback]
   );
 
+  // 5. Optimistic Assignee Rename across all tasks
+  const renameAssignee = useCallback(
+    async (oldName: string, newName: string) => {
+      const snapshot = [...tasksRef.current];
+
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.assignee === oldName
+            ? { ...t, assignee: newName, updatedAt: new Date().toISOString() }
+            : t
+        )
+      );
+
+      try {
+        const res = await renameAssigneeApi(oldName, newName);
+        triggerFeedback("updated");
+        addToast(
+          "success",
+          "Assignee Renamed",
+          `Updated "${oldName}" to "${newName}" across ${res.updatedCount} task(s).`
+        );
+      } catch (err: any) {
+        setTasks(snapshot);
+        addToast(
+          "error",
+          "Rename Failed (Rolled Back)",
+          err.message || "Could not rename assignee."
+        );
+        throw err;
+      }
+    },
+    [addToast, triggerFeedback]
+  );
+
   return {
     tasks,
     columns: COLUMNS,
@@ -344,6 +379,7 @@ export function useBoard() {
     updateTask,
     createTask,
     deleteTask,
+    renameAssignee,
     removeToast,
     toggleSimulatedFailure,
   };

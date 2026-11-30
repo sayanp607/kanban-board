@@ -6,6 +6,10 @@ import { FilterBar } from "./components/FilterBar";
 import { Board } from "./components/Board";
 import { TaskModal } from "./components/TaskModal";
 import { DeleteConfirmModal } from "./components/DeleteConfirmModal";
+import {
+  AssigneeConfirmModal,
+  PendingAssigneeChange,
+} from "./components/AssigneeConfirmModal";
 import { FeedbackAnimation } from "./components/FeedbackAnimation";
 import { Toast } from "./components/Toast";
 import { ColumnStatus, Task } from "./types";
@@ -24,6 +28,7 @@ export const App: React.FC = () => {
     updateTask,
     createTask,
     deleteTask,
+    renameAssignee,
     removeToast,
     toggleSimulatedFailure,
   } = useBoard();
@@ -35,6 +40,8 @@ export const App: React.FC = () => {
   const [modalTask, setModalTask] = useState<Task | null>(null);
   const [defaultColumn, setDefaultColumn] = useState<ColumnStatus>("Backlog");
   const [taskPendingDelete, setTaskPendingDelete] = useState<Task | null>(null);
+  const [pendingAssigneeChange, setPendingAssigneeChange] =
+    useState<PendingAssigneeChange | null>(null);
 
   // Derive unique assignees from all tasks
   const assignees = useMemo(() => {
@@ -97,10 +104,49 @@ export const App: React.FC = () => {
     status: ColumnStatus;
   }) => {
     if (modalTask) {
+      const oldName = modalTask.assignee.trim();
+      const newName = data.assignee.trim();
+      const isNewName = !assignees.some(
+        (a) => a.toLowerCase() === newName.toLowerCase()
+      );
+      const otherTaskCount = tasks.filter(
+        (t) => t.id !== modalTask.id && t.assignee === oldName
+      ).length;
+
+      if (
+        oldName &&
+        oldName !== "Unassigned" &&
+        newName !== oldName &&
+        isNewName &&
+        otherTaskCount > 0
+      ) {
+        setPendingAssigneeChange({
+          taskId: modalTask.id,
+          oldName,
+          newName,
+          otherTaskCount,
+          taskData: data,
+        });
+        return false;
+      }
+
       await updateTask(modalTask.id, data);
     } else {
       await createTask(data);
     }
+  };
+
+  const handleRenameAssigneeAll = async (pending: PendingAssigneeChange) => {
+    await updateTask(pending.taskId, pending.taskData);
+    await renameAssignee(pending.oldName, pending.newName);
+    setPendingAssigneeChange(null);
+    handleCloseModal();
+  };
+
+  const handleCreateNewAssignee = async (pending: PendingAssigneeChange) => {
+    await updateTask(pending.taskId, pending.taskData);
+    setPendingAssigneeChange(null);
+    handleCloseModal();
   };
 
   const handleRequestDeleteTask = (id: string, e: React.MouseEvent) => {
@@ -204,6 +250,14 @@ export const App: React.FC = () => {
         task={taskPendingDelete}
         onCancel={() => setTaskPendingDelete(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      {/* Assignee Rename vs Create New Confirmation Popup */}
+      <AssigneeConfirmModal
+        pending={pendingAssigneeChange}
+        onCancel={() => setPendingAssigneeChange(null)}
+        onRenameAll={handleRenameAssigneeAll}
+        onCreateNew={handleCreateNewAssignee}
       />
 
       {/* Joy (Create) / Sorrow (Delete) Micro-Animation */}

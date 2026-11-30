@@ -185,3 +185,21 @@ export function getMaxPosition(status: string): number {
   const res = stmt.get(status) as { maxPos: number | null };
   return res && res.maxPos !== null ? res.maxPos : 0;
 }
+
+export function renameAssignee(oldName: string, newName: string): Task[] {
+  const now = new Date().toISOString();
+  const findStmt = db.prepare("SELECT id FROM tasks WHERE assignee = ?");
+  const matchingIds = (findStmt.all(oldName) as Array<{ id: string }>).map((r) => r.id);
+
+  if (matchingIds.length === 0) return [];
+
+  const updateStmt = db.prepare(
+    "UPDATE tasks SET assignee = ?, updatedAt = ? WHERE assignee = ?"
+  );
+  updateStmt.run(newName, now, oldName);
+
+  const selectUpdated = db.prepare("SELECT * FROM tasks WHERE assignee = ? ORDER BY position ASC");
+  return (selectUpdated.all(newName) as unknown as Task[]).filter((t) =>
+    matchingIds.includes(t.id)
+  );
+}

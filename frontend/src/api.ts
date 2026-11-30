@@ -84,3 +84,20 @@ export async function deleteTaskApi(id: string): Promise<{ success: boolean; id:
   }
   return res.json();
 }
+
+export async function renameAssigneeApi(
+  oldName: string,
+  newName: string
+): Promise<{ updatedCount: number; tasks: Task[] }> {
+  const res = await fetch(`${API_BASE}/assignees/rename`, {
+    method: "PATCH",
+    headers: getHeaders(),
+    body: JSON.stringify({ oldName, newName }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.error || `Failed to rename assignee (HTTP ${res.status})`);
+  }
+  return res.json();
+}

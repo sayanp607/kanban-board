@@ -14,7 +14,7 @@ interface TaskModalProps {
     priority: Priority;
     assignee: string;
     status: ColumnStatus;
-  }) => Promise<void>;
+  }) => Promise<boolean | void>;
   onDelete?: (id: string) => Promise<void>;
 }
 
@@ -70,14 +70,16 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     try {
       setIsSubmitting(true);
       setError(null);
-      await onSave({
+      const shouldClose = await onSave({
         title: title.trim(),
         description: description.trim(),
         priority,
         assignee: assignee.trim() || "Unassigned",
         status,
       });
-      onClose();
+      if (shouldClose !== false) {
+        onClose();
+      }
     } catch (err: any) {
       setError(err.message || "Failed to save task.");
     } finally {
