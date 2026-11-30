@@ -98,7 +98,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg min-w-0 bg-[#FAF8F2] border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b] sm:shadow-[6px_6px_0px_0px_#18181b] overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg min-w-0 bg-[#FAF8F2] border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b] sm:shadow-[6px_6px_0px_0px_#18181b] overflow-x-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Bar */}
@@ -282,38 +282,40 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           )}
 
           {/* Action buttons */}
-          <div className="pt-4 border-t-2 border-zinc-900 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            {isEditing && onDelete ? (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E63946] hover:text-white border-2 border-zinc-900 text-[#E63946] text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 w-full sm:w-auto"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete</span>
-              </button>
-            ) : (
-              <div className="hidden sm:block" />
-            )}
-
-            <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
+          <div className="pt-4 border-t-2 border-zinc-900 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            {/* Cancel + Save row — always full width on mobile */}
+            <div className="flex items-center gap-2 w-full sm:order-2 sm:w-auto">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-zinc-100 border-2 border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
+                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-zinc-100 border-2 border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-wider transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-none px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#1D8FE1] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 whitespace-nowrap"
+                className="flex-1 sm:flex-none px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#1D8FE1] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
               >
                 {isSubmitting ? "Saving..." : isEditing ? "Save Changes" : "Create Task"}
               </button>
             </div>
+
+            {/* Delete button — below on mobile, left on desktop */}
+            {isEditing && onDelete ? (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isSubmitting}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E63946] hover:text-white border-2 border-zinc-900 text-[#E63946] text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 w-full sm:order-1 sm:w-auto"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            ) : (
+              <div className="hidden sm:block sm:order-1" />
+            )}
           </div>
         </form>
       </div>
