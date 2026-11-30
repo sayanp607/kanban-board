@@ -69,8 +69,8 @@ export const Board: React.FC<BoardProps> = ({
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8">
-        <div className="max-w-7xl mx-auto flex items-start gap-5">
+      <div className="flex-1 p-4 sm:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-start gap-5">
           {COLUMNS.map((col) => {
             const colTasks = filteredTasks
               .filter((t) => t.status === col)

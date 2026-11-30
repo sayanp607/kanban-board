@@ -65,9 +65,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Stats (matching screenshot) + Controls */}
-        <div className="flex items-center justify-between lg:justify-end gap-6 flex-wrap">
+        <div className="flex items-center justify-between lg:justify-end gap-4 sm:gap-6 flex-wrap">
           {/* Progress Stats */}
-          <div className="flex items-center gap-6 border-r border-zinc-300 pr-6">
+          <div className="flex items-center justify-around sm:justify-start w-full sm:w-auto gap-6 sm:border-r sm:border-zinc-300 sm:pr-6">
             <div className="text-center">
               <div className="font-display text-xl font-bold text-zinc-900 leading-none">
                 {totalTasks}

@@ -67,7 +67,7 @@ export const Column: React.FC<ColumnProps> = ({
   };
 
   return (
-    <div className="flex-1 min-w-[270px] max-w-[330px] flex flex-col bg-white border-2 border-zinc-900 flex-shrink-0">
+    <div className="w-full flex flex-col bg-white border-2 border-zinc-900">
       {/* Thick Bauhaus Colored Top Bar */}
       <div className={`h-1.5 w-full ${getTopBarColor(status)}`} />
 
@@ -85,7 +85,7 @@ export const Column: React.FC<ColumnProps> = ({
           <div
             ref={provided.innerRef}
             {...provided.droppableProps}
-            className={`p-3.5 flex-1 flex flex-col min-h-[380px] transition-colors overflow-y-auto max-h-[calc(100vh-225px)] ${
+            className={`p-3.5 flex-1 flex flex-col min-h-[140px] lg:min-h-[380px] transition-colors lg:overflow-y-auto lg:max-h-[calc(100vh-225px)] ${
               snapshot.isDraggingOver ? "bg-[#F4F1E8]" : "bg-white"
             }`}
           >
