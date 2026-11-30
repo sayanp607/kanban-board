@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Droppable } from "@hello-pangea/dnd";
 import { ColumnStatus, Task } from "../types";
 import { TaskCard } from "./TaskCard";
-import { Plus } from "lucide-react";
+import { Plus, ChevronDown, ChevronUp } from "lucide-react";
+
+const MAX_VISIBLE_TASKS = 3;
 
 interface ColumnProps {
   status: ColumnStatus;
@@ -19,6 +21,11 @@ export const Column: React.FC<ColumnProps> = ({
   onDeleteTask,
   onAddTaskToColumn,
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const hasMore = tasks.length > MAX_VISIBLE_TASKS;
+  const visibleTasks = isExpanded ? tasks : tasks.slice(0, MAX_VISIBLE_TASKS);
+  const hiddenCount = tasks.length - MAX_VISIBLE_TASKS;
   const renderCountBadge = (col: ColumnStatus, count: number) => {
     switch (col) {
       case "Backlog":
@@ -89,7 +96,7 @@ export const Column: React.FC<ColumnProps> = ({
               snapshot.isDraggingOver ? "bg-[#F4F1E8]" : "bg-white"
             }`}
           >
-            {tasks.map((task, index) => (
+            {visibleTasks.map((task, index) => (
               <TaskCard
                 key={task.id}
                 task={task}
@@ -99,6 +106,29 @@ export const Column: React.FC<ColumnProps> = ({
               />
             ))}
             {provided.placeholder}
+
+            {/* Expand / Collapse toggle when column has > 3 tasks */}
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                className="mb-2.5 w-full py-2 px-3 bg-[#F4F1E8] hover:bg-zinc-900 hover:text-white border-[1.5px] border-zinc-900 text-zinc-900 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+              >
+                {isExpanded ? (
+                  <>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                    <span>Show Less</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <span>
+                      +{hiddenCount} More {hiddenCount === 1 ? "Item" : "Items"}
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
 
             {/* Dashed "+ ADD TASK" button matching screenshot */}
             <button
