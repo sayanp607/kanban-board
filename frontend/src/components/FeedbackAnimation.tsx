@@ -2,7 +2,7 @@ import React from "react";
 
 export interface FeedbackEvent {
   id: string;
-  type: "created" | "deleted";
+  type: "created" | "updated" | "deleted";
 }
 
 interface FeedbackAnimationProps {
@@ -85,6 +85,52 @@ export const FeedbackAnimation: React.FC<FeedbackAnimationProps> = ({ event }) =
           </svg>
           <span className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-900">
             Task Added!
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (event.type === "updated") {
+    return (
+      <div
+        key={event.id}
+        className="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex items-center justify-center"
+        aria-hidden="true"
+      >
+        {/* Subtle geometric polish sparks */}
+        <span
+          className="absolute animate-confetti w-2.5 h-2.5 bg-[#F4C430] border border-zinc-900"
+          style={{ "--tx": "-65px", "--ty": "-28px", "--rot": "-45deg" } as React.CSSProperties}
+        />
+        <span
+          className="absolute animate-confetti w-2.5 h-2.5 rounded-full bg-[#1D8FE1] border border-zinc-900"
+          style={{ "--tx": "68px", "--ty": "-26px", "--rot": "45deg" } as React.CSSProperties}
+        />
+        <span
+          className="absolute animate-confetti w-2 h-2 bg-zinc-900"
+          style={{ "--tx": "-45px", "--ty": "-48px", "--rot": "-80deg" } as React.CSSProperties}
+        />
+        <span
+          className="absolute animate-confetti w-2 h-2 rounded-full bg-[#F4C430] border border-zinc-900"
+          style={{ "--tx": "48px", "--ty": "-46px", "--rot": "75deg" } as React.CSSProperties}
+        />
+
+        {/* Bauhaus Edit / Saved Badge */}
+        <div className="animate-bauhaus-pop flex items-center gap-2.5 px-4 py-2 bg-[#1D8FE1] border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b]">
+          {/* Pencil + Checkmark geometric icon */}
+          <svg
+            viewBox="0 0 24 24"
+            className="w-5 h-5 stroke-zinc-900 fill-none"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" className="fill-white" />
+            <path d="M8.5 12.5l2.3 2.3 4.7-4.8" />
+          </svg>
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-white">
+            Task Updated!
           </span>
         </div>
       </div>

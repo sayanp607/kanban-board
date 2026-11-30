@@ -243,6 +243,7 @@ export function useBoard() {
 
       try {
         await updateTaskApi(taskId, updates);
+        triggerFeedback("updated");
         addToast("success", "Task Updated", "Task details updated successfully.");
       } catch (err: any) {
         // Rollback
@@ -255,7 +256,7 @@ export function useBoard() {
         throw err;
       }
     },
-    [addToast]
+    [addToast, triggerFeedback]
   );
 
   // 3. Optimistic Task Creation
