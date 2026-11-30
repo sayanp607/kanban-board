@@ -5,6 +5,7 @@ export interface PendingAssigneeChange {
   taskId: string;
   oldName: string;
   newName: string;
+  isNewName: boolean;
   otherTaskCount: number;
   taskData: {
     title: string;
@@ -134,7 +135,11 @@ export const AssigneeConfirmModal: React.FC<AssigneeConfirmModalProps> = ({
             >
               <div className="flex items-center gap-2 font-bold text-zinc-900 uppercase tracking-wider text-[11px]">
                 <UserPlus className="w-4 h-4 text-[#E63946]" />
-                <span>Create &ldquo;{pending.newName}&rdquo; as New Assignee</span>
+                <span>
+                  {pending.isNewName
+                    ? `Create "${pending.newName}" as New Assignee`
+                    : `Reassign Only This Task to "${pending.newName}"`}
+                </span>
               </div>
               <p className="text-[11px] text-zinc-600 mt-1">
                 Only assigns &ldquo;{pending.newName}&rdquo; to this task and keeps &ldquo;{pending.oldName}&rdquo; on other tasks.
