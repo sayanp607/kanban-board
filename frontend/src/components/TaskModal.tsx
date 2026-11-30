@@ -1,0 +1,261 @@
+import React, { useState, useEffect } from "react";
+import { Task, ColumnStatus, COLUMNS, Priority } from "../types";
+import { X, Trash2, Clock, User, Flag, AlignLeft, Layers } from "lucide-react";
+
+interface TaskModalProps {
+  isOpen: boolean;
+  task: Task | null;
+  defaultStatus?: ColumnStatus;
+  onClose: () => void;
+  onSave: (taskData: {
+    title: string;
+    description: string;
+    priority: Priority;
+    assignee: string;
+    status: ColumnStatus;
+  }) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
+}
+
+export const TaskModal: React.FC<TaskModalProps> = ({
+  isOpen,
+  task,
+  defaultStatus = "Backlog",
+  onClose,
+  onSave,
+  onDelete,
+}) => {
+  const isEditing = Boolean(task);
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<Priority>("medium");
+  const [assignee, setAssignee] = useState("");
+  const [status, setStatus] = useState<ColumnStatus>(defaultStatus);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (task) {
+      setTitle(task.title);
+      setDescription(task.description);
+      setPriority(task.priority);
+      setAssignee(task.assignee);
+      setStatus(task.status as ColumnStatus);
+    } else {
+      setTitle("");
+      setDescription("");
+      setPriority("medium");
+      setAssignee("");
+      setStatus(defaultStatus);
+    }
+    setError(null);
+  }, [task, defaultStatus, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setError("Title is required.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setError(null);
+      await onSave({
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        assignee: assignee.trim() || "Unassigned",
+        status,
+      });
+      onClose();
+    } catch (err: any) {
+      setError(err.message || "Failed to save task.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!task || !onDelete) return;
+    if (window.confirm(`Are you sure you want to delete "${task.title}"?`)) {
+      try {
+        setIsSubmitting(true);
+        await onDelete(task.id);
+        onClose();
+      } catch (err: any) {
+        setError(err.message || "Failed to delete task.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg bg-[#FAF8F2] border-2 border-zinc-900 shadow-[6px_6px_0px_0px_#18181b] overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Accent Bar */}
+        <div className="h-1.5 w-full bg-[#1D8FE1]" />
+
+        {/* Header */}
+        <div className="px-6 py-4 border-b-2 border-zinc-900 bg-white flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 bg-[#E63946] inline-block" />
+            <h3 className="font-display text-sm font-bold text-zinc-900 uppercase tracking-widest">
+              {isEditing ? "Task Details" : "Create New Task"}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 border border-transparent hover:border-zinc-900 text-zinc-500 hover:text-zinc-900 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+          {error && (
+            <div className="p-3 bg-rose-100 border-2 border-[#E63946] text-zinc-900 font-semibold text-xs">
+              {error}
+            </div>
+          )}
+
+          {/* Title */}
+          <div>
+            <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Title <span className="text-[#E63946]">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Implement OAuth authentication"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
+            />
+          </div>
+
+          {/* Status & Priority Row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-zinc-600" />
+                <span>Column</span>
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ColumnStatus)}
+                className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
+              >
+                {COLUMNS.map((col) => (
+                  <option key={col} value={col}>
+                    {col}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
+                <Flag className="w-3.5 h-3.5 text-zinc-600" />
+                <span>Priority</span>
+              </label>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority)}
+                className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Assignee */}
+          <div>
+            <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-zinc-600" />
+              <span>Assignee</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Alice Smith"
+              value={assignee}
+              onChange={(e) => setAssignee(e.target.value)}
+              className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
+              <AlignLeft className="w-3.5 h-3.5 text-zinc-600" />
+              <span>Description</span>
+            </label>
+            <textarea
+              rows={4}
+              placeholder="Describe requirements, acceptance criteria, or context..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full bg-white border-[1.5px] border-zinc-900 px-3 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40 resize-none"
+            />
+          </div>
+
+          {/* Metadata if editing */}
+          {task && (
+            <div className="pt-2 border-t border-zinc-300 text-[11px] text-zinc-500 font-medium flex items-center gap-2">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Last updated: {new Date(task.updatedAt).toLocaleString()}</span>
+            </div>
+          )}
+
+          {/* Action buttons */}
+          <div className="pt-4 border-t-2 border-zinc-900 flex items-center justify-between gap-3">
+            {isEditing && onDelete ? (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E63946] hover:text-white border-2 border-zinc-900 text-[#E63946] text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="px-4 py-2 bg-white hover:bg-zinc-100 border-2 border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#1D8FE1] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+              >
+                {isSubmitting ? "Saving..." : isEditing ? "Save Changes" : "Create Task"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};

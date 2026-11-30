@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+body,
+* {
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: #FAF8F2;
+  color: #18181B;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+/* Subtle Bauhaus corner triangle for priority */
+.corner-triangle-high {
+  border-top: 16px solid #E63946;
+  border-left: 16px solid transparent;
+}
+.corner-triangle-medium {
+  border-top: 16px solid #F4C430;
+  border-left: 16px solid transparent;
+}
+.corner-triangle-low {
+  border-top: 16px solid #1D8FE1;
+  border-left: 16px solid transparent;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A1A1AA;
+}
