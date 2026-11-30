@@ -86,18 +86,18 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/50 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#FAF8F2] border-2 border-zinc-900 shadow-[6px_6px_0px_0px_#18181b] overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg min-w-0 bg-[#FAF8F2] border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b] sm:shadow-[6px_6px_0px_0px_#18181b] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Bar */}
         <div className="h-1.5 w-full bg-[#1D8FE1]" />
 
         {/* Header */}
-        <div className="px-6 py-4 border-b-2 border-zinc-900 bg-white flex items-center justify-between">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b-2 border-zinc-900 bg-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#E63946] inline-block" />
             <h3 className="font-display text-sm font-bold text-zinc-900 uppercase tracking-widest">
@@ -113,7 +113,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto overflow-x-hidden flex-1 text-xs min-w-0">
           {error && (
             <div className="p-3 bg-rose-100 border-2 border-[#E63946] text-zinc-900 font-semibold text-xs">
               {error}
@@ -136,7 +136,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           </div>
 
           {/* Status & Priority Row */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-zinc-900 font-bold uppercase tracking-wider text-[11px] mb-1.5 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-zinc-600" />
@@ -211,34 +211,34 @@ export const TaskModal: React.FC<TaskModalProps> = ({
           )}
 
           {/* Action buttons */}
-          <div className="pt-4 border-t-2 border-zinc-900 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t-2 border-zinc-900 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
             {isEditing && onDelete ? (
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E63946] hover:text-white border-2 border-zinc-900 text-[#E63946] text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E63946] hover:text-white border-2 border-zinc-900 text-[#E63946] text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 w-full sm:w-auto"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>
               </button>
             ) : (
-              <div />
+              <div className="hidden sm:block" />
             )}
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-white hover:bg-zinc-100 border-2 border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-wider transition-colors"
+                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-zinc-100 border-2 border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#1D8FE1] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+                className="flex-1 sm:flex-none px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#1D8FE1] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 whitespace-nowrap"
               >
                 {isSubmitting ? "Saving..." : isEditing ? "Save Changes" : "Create Task"}
               </button>
