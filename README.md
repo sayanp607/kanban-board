@@ -1,5 +1,7 @@
 # Collaborative Kanban Board
 
+[![CI](https://github.com/sayanp607/kanban-board/actions/workflows/ci.yml/badge.svg)](https://github.com/sayanp607/kanban-board/actions/workflows/ci.yml)
+
 A real-time, multi-user Kanban board application designed with optimistic UI updates, Server-Sent Events (SSE) synchronization, conflict reconciliation, and instant state rollback upon network or API failure.
 
 ---
