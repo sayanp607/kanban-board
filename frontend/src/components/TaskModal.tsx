@@ -34,6 +34,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   const [priority, setPriority] = useState<Priority>("medium");
   const [assignee, setAssignee] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [filterByQuery, setFilterByQuery] = useState(false);
   const [status, setStatus] = useState<ColumnStatus>(defaultStatus);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       setStatus(defaultStatus);
     }
     setError(null);
+    setShowSuggestions(false);
+    setFilterByQuery(false);
   }, [task, defaultStatus, isOpen]);
 
   if (!isOpen) return null;
@@ -186,10 +189,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 type="text"
                 placeholder="Select existing or type new name..."
                 value={assignee}
-                onFocus={() => setShowSuggestions(true)}
+                onFocus={() => {
+                  setFilterByQuery(false);
+                  setShowSuggestions(true);
+                }}
                 onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
                 onChange={(e) => {
                   setAssignee(e.target.value);
+                  setFilterByQuery(true);
                   setShowSuggestions(true);
                 }}
                 className="w-full bg-white border-[1.5px] border-zinc-900 pl-3 pr-8 py-2 text-zinc-900 placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-[#1D8FE1]/40"
@@ -200,6 +207,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   tabIndex={-1}
                   onMouseDown={(e) => {
                     e.preventDefault();
+                    setFilterByQuery(false);
                     setShowSuggestions((prev) => !prev);
                   }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 p-0.5"
@@ -212,32 +220,37 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
             {showSuggestions && (() => {
               const query = assignee.trim().toLowerCase();
-              const matches = assignees.filter(
-                (name) =>
-                  name.toLowerCase().includes(query) &&
-                  name.toLowerCase() !== query
-              );
+              const matches = filterByQuery && query
+                ? assignees.filter((name) => name.toLowerCase().includes(query))
+                : assignees;
+
               if (matches.length === 0) return null;
               return (
                 <ul className="absolute z-20 left-0 right-0 mt-1 max-h-40 overflow-y-auto bg-white border-2 border-zinc-900 shadow-[4px_4px_0px_0px_#18181b]">
-                  {matches.map((name) => (
-                    <li key={name}>
-                      <button
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          setAssignee(name);
-                          setShowSuggestions(false);
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-[#F4C430] flex items-center justify-between transition-colors"
-                      >
-                        <span>{name}</span>
-                        <span className="text-[10px] font-bold uppercase text-zinc-500">
-                          Existing
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {matches.map((name) => {
+                    const isSelected = name.toLowerCase() === query;
+                    return (
+                      <li key={name}>
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setAssignee(name);
+                            setFilterByQuery(false);
+                            setShowSuggestions(false);
+                          }}
+                          className={`w-full text-left px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-[#F4C430] flex items-center justify-between transition-colors ${
+                            isSelected ? "bg-[#F4F1E8]" : ""
+                          }`}
+                        >
+                          <span>{name}</span>
+                          <span className="text-[10px] font-bold uppercase text-zinc-500">
+                            {isSelected ? "Selected" : "Existing"}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               );
             })()}
