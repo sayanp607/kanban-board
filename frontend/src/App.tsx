@@ -10,6 +10,10 @@ import {
   AssigneeConfirmModal,
   PendingAssigneeChange,
 } from "./components/AssigneeConfirmModal";
+import {
+  UnassignedConfirmModal,
+  PendingUnassignedTask,
+} from "./components/UnassignedConfirmModal";
 import { FeedbackAnimation } from "./components/FeedbackAnimation";
 import { Toast } from "./components/Toast";
 import { ColumnStatus, Task } from "./types";
@@ -42,6 +46,8 @@ export const App: React.FC = () => {
   const [taskPendingDelete, setTaskPendingDelete] = useState<Task | null>(null);
   const [pendingAssigneeChange, setPendingAssigneeChange] =
     useState<PendingAssigneeChange | null>(null);
+  const [pendingUnassignedTask, setPendingUnassignedTask] =
+    useState<PendingUnassignedTask | null>(null);
 
   // Derive unique assignees from all tasks
   const assignees = useMemo(() => {
@@ -131,7 +137,25 @@ export const App: React.FC = () => {
 
       await updateTask(modalTask.id, data);
     } else {
+      const trimmedAssignee = data.assignee.trim();
+      if (!trimmedAssignee || trimmedAssignee === "Unassigned") {
+        setPendingUnassignedTask({
+          ...data,
+          assignee: "Unassigned",
+        });
+        return false;
+      }
       await createTask(data);
+    }
+  };
+
+  const handleConfirmUnassigned = async (taskData: PendingUnassignedTask) => {
+    setPendingUnassignedTask(null);
+    handleCloseModal();
+    try {
+      await createTask(taskData);
+    } catch {
+      // Error toast & rollback already handled inside useBoard
     }
   };
 
@@ -257,6 +281,13 @@ export const App: React.FC = () => {
         onCancel={() => setPendingAssigneeChange(null)}
         onRenameAll={handleRenameAssigneeAll}
         onCreateNew={handleCreateNewAssignee}
+      />
+
+      {/* Empty Assignee Confirmation Popup on New Task Creation */}
+      <UnassignedConfirmModal
+        pendingTask={pendingUnassignedTask}
+        onBackToEdit={() => setPendingUnassignedTask(null)}
+        onConfirmUnassigned={handleConfirmUnassigned}
       />
 
       {/* Joy (Create) / Sorrow (Delete) Micro-Animation */}
