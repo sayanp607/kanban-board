@@ -8,6 +8,7 @@ import {
   deleteTaskApi,
   renameAssigneeApi,
   CLIENT_ID,
+  API_BASE,
   isLocalSimulatedFailure,
   setLocalSimulatedFailure,
 } from "../api";
@@ -100,7 +101,7 @@ export function useBoard() {
 
   // Server-Sent Events (SSE) live subscription
   useEffect(() => {
-    const sseUrl = `/api/events?clientId=${CLIENT_ID}`;
+    const sseUrl = `${API_BASE}/events?clientId=${CLIENT_ID}`;
     const eventSource = new EventSource(sseUrl);
 
     eventSource.onopen = () => {

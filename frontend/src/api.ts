@@ -23,7 +23,12 @@ export function isLocalSimulatedFailure(): boolean {
   return localSimulatedFailure;
 }
 
-const API_BASE = "/api";
+// Use VITE_API_URL when frontend and backend are hosted on separate domains (e.g. Vercel + Render),
+// otherwise default to relative "/api" (Vite dev proxy / NGINX reverse proxy).
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim() || "";
+export const API_BASE = rawApiUrl
+  ? `${rawApiUrl.replace(/\/+$/, "")}/api`
+  : "/api";
 
 function getHeaders(): HeadersInit {
   const headers: Record<string, string> = {
