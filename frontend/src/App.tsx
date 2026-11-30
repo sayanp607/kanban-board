@@ -115,11 +115,11 @@ export const App: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#FAF8F2] text-zinc-900 relative overflow-x-hidden">
       {/* Subtle Bauhaus pastel background shapes */}
       <div
-        className="pointer-events-none fixed -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#F5DFD9]/60 z-0"
+        className="pointer-events-none fixed -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#FAD4C8] z-0"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none fixed bottom-10 -left-20 w-[300px] h-[300px] rounded-full bg-[#E5EEF8]/60 z-0"
+        className="pointer-events-none fixed bottom-10 -left-20 w-[300px] h-[300px] rounded-full bg-[#D4E6FA] z-0"
         aria-hidden="true"
       />
 
