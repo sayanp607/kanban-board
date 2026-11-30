@@ -25,7 +25,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     filters.assignee !== "all";
 
   return (
-    <div className="bg-[#F4F1E8] border-b border-zinc-300 px-4 sm:px-6 lg:px-8 py-3">
+    <div className="relative z-10 bg-[#F4F1E8] border-b border-zinc-300 px-4 sm:px-6 lg:px-8 py-3">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
