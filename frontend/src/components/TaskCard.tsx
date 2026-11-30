@@ -1,7 +1,7 @@
 import React from "react";
 import { Draggable } from "@hello-pangea/dnd";
 import { Task } from "../types";
-import { Trash2, GripVertical } from "lucide-react";
+import { Trash2, GripVertical, Edit3 } from "lucide-react";
 
 interface TaskCardProps {
   task: Task;
@@ -69,7 +69,17 @@ export const TaskCard: React.FC<TaskCardProps> = ({
               {task.title}
             </h3>
 
-            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+            <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClick(task);
+                }}
+                className="p-1 text-zinc-400 hover:text-[#1D8FE1] transition-colors"
+                title="Edit task"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+              </button>
               <button
                 onClick={(e) => onDelete(task.id, e)}
                 className="p-1 text-zinc-400 hover:text-[#E63946] transition-colors"
