@@ -17,17 +17,26 @@ class SseManager {
     res.setHeader("X-Accel-Buffering", "no"); // disables buffering for Nginx reverse proxies
     res.flushHeaders?.();
 
-    // Send initial connection event
-    res.write(`data: ${JSON.stringify({ type: "CONNECTED", clientId: id })}\n\n`);
-
     this.clients.set(id, { id, res });
+
+    // Send initial connection event with current online count
+    res.write(
+      `data: ${JSON.stringify({
+        type: "CONNECTED",
+        clientId: id,
+        onlineCount: this.clients.size,
+      })}\n\n`
+    );
+
     console.log(`[SSE] Client connected: ${id}. Active clients: ${this.clients.size}`);
+    this.broadcast({ type: "PRESENCE", onlineCount: this.clients.size });
   }
 
   removeClient(id: string): void {
     if (this.clients.has(id)) {
       this.clients.delete(id);
       console.log(`[SSE] Client disconnected: ${id}. Active clients: ${this.clients.size}`);
+      this.broadcast({ type: "PRESENCE", onlineCount: this.clients.size });
     }
   }
 

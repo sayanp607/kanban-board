@@ -19,6 +19,12 @@ body {
   overflow-x: hidden;
 }
 
+/* Hide native cursor only when custom BauhausCursor is active on desktop */
+html.bauhaus-cursor-active,
+html.bauhaus-cursor-active * {
+  cursor: none !important;
+}
+
 .font-display {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
 }

@@ -25,7 +25,8 @@ export type BoardEvent =
   | { type: "TASK_UPDATED"; task: Task; senderId?: string }
   | { type: "TASK_DELETED"; id: string; senderId?: string }
   | { type: "BOARD_RESET"; tasks: Task[]; senderId?: string }
-  | { type: "CONNECTED"; clientId: string };
+  | { type: "CONNECTED"; clientId: string; onlineCount?: number }
+  | { type: "PRESENCE"; onlineCount: number };
 
 export interface FilterState {
   search: string;

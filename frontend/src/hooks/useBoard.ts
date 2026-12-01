@@ -17,6 +17,7 @@ export function useBoard() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [onlineCount, setOnlineCount] = useState<number>(1);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [feedbackEvent, setFeedbackEvent] = useState<FeedbackEvent | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
@@ -113,7 +114,17 @@ export function useBoard() {
       try {
         const payload: BoardEvent = JSON.parse(e.data);
 
-        if (payload.type === "CONNECTED") return;
+        if (payload.type === "CONNECTED") {
+          if (typeof payload.onlineCount === "number") {
+            setOnlineCount(payload.onlineCount);
+          }
+          return;
+        }
+
+        if (payload.type === "PRESENCE") {
+          setOnlineCount(payload.onlineCount);
+          return;
+        }
 
         // Echo Cancellation: Skip self-originated updates
         if ("senderId" in payload && payload.senderId === CLIENT_ID) {
@@ -372,6 +383,7 @@ export function useBoard() {
     columns: COLUMNS,
     loading,
     isConnected,
+    onlineCount,
     toasts,
     feedbackEvent,
     simulatedFailure,

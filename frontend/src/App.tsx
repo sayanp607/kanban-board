@@ -16,6 +16,7 @@ import {
 } from "./components/UnassignedConfirmModal";
 import { FeedbackAnimation } from "./components/FeedbackAnimation";
 import { Toast } from "./components/Toast";
+import { BauhausCursor } from "./components/BauhausCursor";
 import { ColumnStatus, Task } from "./types";
 import { Loader2 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export const App: React.FC = () => {
     tasks,
     loading,
     isConnected,
+    onlineCount,
     toasts,
     feedbackEvent,
     simulatedFailure,
@@ -200,8 +202,46 @@ export const App: React.FC = () => {
     [tasks]
   );
 
+  const handleExport = (format: "json" | "csv") => {
+    const dateTag = new Date().toISOString().slice(0, 10);
+    let content = "";
+    let mimeType = "";
+    let filename = "";
+
+    if (format === "json") {
+      content = JSON.stringify(tasks, null, 2);
+      mimeType = "application/json;charset=utf-8";
+      filename = `kanban-board-${dateTag}.json`;
+    } else {
+      const escapeCsv = (val: string | number) => {
+        const str = String(val ?? "");
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      };
+      const headers = ["id", "title", "description", "priority", "assignee", "status", "position", "updatedAt"];
+      const rows = tasks.map((t) =>
+        [t.id, t.title, t.description, t.priority, t.assignee, t.status, t.position, t.updatedAt]
+          .map(escapeCsv)
+          .join(",")
+      );
+      content = [headers.join(","), ...rows].join("\r\n");
+      mimeType = "text/csv;charset=utf-8";
+      filename = `kanban-board-${dateTag}.csv`;
+    }
+
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F2] text-zinc-900 relative overflow-x-hidden">
+      <BauhausCursor />
       {/* Subtle Bauhaus pastel background shapes */}
       <div
         className="pointer-events-none fixed -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#FAD4C8] z-0"
@@ -215,11 +255,13 @@ export const App: React.FC = () => {
       {/* Top Header */}
       <Header
         isConnected={isConnected}
+        onlineCount={onlineCount}
         simulatedFailure={simulatedFailure}
         totalTasks={tasks.length}
         completedTasks={completedTasks}
         onToggleSimulatedFailure={toggleSimulatedFailure}
         onNewTaskClick={() => handleOpenCreateModal("Backlog")}
+        onExport={handleExport}
       />
 
       {/* URL-synchronized Search & Filters */}
