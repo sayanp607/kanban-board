@@ -8,7 +8,10 @@ A real-time, multi-user Kanban board application designed with optimistic UI upd
 - **Vercel + Render (HTTPS):** https://kanbanboard-khaki.vercel.app/ *(first load may take ~30s while the free Render backend wakes up)*
 - **AWS EC2 (Docker Compose):** http://3.27.33.143/
 
+
 ---
+### Demo Walkthrough
+https://github.com/user-attachments/assets/fb3003b7-2d22-4368-9d8b-8ab40fdfcdb5
 
 ## 1. How to Install and Run the Project
 
