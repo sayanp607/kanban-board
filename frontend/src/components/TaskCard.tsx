@@ -50,8 +50,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
+          {...provided.dragHandleProps}
           onClick={() => onClick(task)}
-          className={`group relative bg-[#F7F5EE] border-[1.5px] border-zinc-900 p-3.5 mb-3 transition-all select-none cursor-pointer ${
+          className={`group relative bg-[#F7F5EE] border-[1.5px] border-zinc-900 p-3.5 mb-3 transition-all select-none cursor-grab active:cursor-grabbing ${
             snapshot.isDragging
               ? "shadow-[5px_5px_0px_0px_#18181b] -translate-y-0.5 z-50 bg-white"
               : "hover:shadow-[3px_3px_0px_0px_#18181b] hover:-translate-x-[1px] hover:-translate-y-[1px]"
@@ -63,34 +64,35 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             title={`Priority: ${task.priority}`}
           />
 
-          {/* Top-right drag handle & delete (visible on hover) */}
+          {/* Top-right actions (always visible for discoverability) */}
           <div className="flex items-start justify-between gap-2 mb-2 pr-3">
             <h3 className="text-[13px] font-bold tracking-[0.03em] text-zinc-900 leading-snug line-clamp-2">
               {task.title}
             </h3>
 
-            <div className="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-shrink-0">
+            <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity flex-shrink-0">
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onClick(task);
                 }}
-                className="p-1 text-zinc-400 hover:text-[#1D8FE1] transition-colors"
+                className="p-1 text-zinc-500 hover:text-[#1D8FE1] transition-colors"
                 title="Edit task"
               >
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={(e) => onDelete(task.id, e)}
-                className="p-1 text-zinc-400 hover:text-[#E63946] transition-colors"
+                className="p-1 text-zinc-500 hover:text-[#E63946] transition-colors"
                 title="Delete task"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
               <div
-                {...provided.dragHandleProps}
-                className="p-1 cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-900"
-                title="Drag to reorder or move"
+                className="p-1 text-zinc-400 group-hover:text-zinc-900 transition-colors"
+                title="Drag anywhere on card to reorder or move"
               >
                 <GripVertical className="w-3.5 h-3.5" />
               </div>
