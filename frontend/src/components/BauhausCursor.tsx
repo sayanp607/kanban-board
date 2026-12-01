@@ -74,10 +74,10 @@ export const BauhausCursor: React.FC = () => {
       if (!dot || !frame) return;
 
       const opacity = isVisible ? "1" : "0";
-      dot.style.opacity = opacity;
       frame.style.opacity = opacity;
 
       if (mode === "text") {
+        dot.style.opacity = opacity;
         dot.style.width = "2px";
         dot.style.height = "18px";
         dot.style.backgroundColor = "#1D8FE1";
@@ -86,12 +86,7 @@ export const BauhausCursor: React.FC = () => {
         return;
       }
 
-      dot.style.width = "5px";
-      dot.style.height = "5px";
-      dot.style.backgroundColor = "#18181b";
-
-      const dotScale = isPressed ? 0.75 : 1;
-      dot.style.transform = `translate3d(${mouseX - 2.5}px, ${mouseY - 2.5}px, 0) scale(${dotScale})`;
+      dot.style.opacity = "0";
 
       const frameScale = isPressed ? 0.82 : mode === "pointer" ? 1.2 : 1;
       const frameRotation = mode === "pointer" ? 45 : 0;
