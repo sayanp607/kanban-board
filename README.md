@@ -134,7 +134,93 @@ In a collaborative Kanban board, naive event listeners can cause UI race conditi
 
 ---
 
-## 6. Architecture & API Reference
+## 6. Project Structure & Architecture
+
+### Project Folder Structure
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── ci.yml                       # GitHub Actions CI (build + Vitest unit tests)
+├── backend/
+│   ├── src/
+│   │   ├── __tests__/
+│   │   │   └── db.test.ts               # In-memory SQLite unit tests (18 tests)
+│   │   ├── db.lib.ts                    # Pure database operations
+│   │   ├── db.ts                        # SQLite connection, schema init & seed data
+│   │   ├── routes.ts                    # REST API, chaos toggle & SSE route handlers
+│   │   ├── server.ts                    # Express server, CORS & static fallback
+│   │   ├── sse.ts                       # SSE client manager, presence & 20s heartbeat
+│   │   └── types.ts                     # Shared backend Task & BoardEvent types
+│   ├── Dockerfile                       # Node 22 Alpine backend image
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vitest.config.ts
+├── frontend/
+│   ├── src/
+│   │   ├── __tests__/
+│   │   │   └── board.test.ts            # Pure board, filter & rollback tests (22 tests)
+│   │   ├── components/
+│   │   │   ├── AssigneeConfirmModal.tsx # Global rename vs single-task reassign modal
+│   │   │   ├── BauhausCursor.tsx        # Geometric cycling cursor + comet-tail trail
+│   │   │   ├── Board.tsx                # DragDropContext & fractional positioning
+│   │   │   ├── Column.tsx               # Status column with 3-task expand/collapse
+│   │   │   ├── DeleteConfirmModal.tsx   # Custom Bauhaus delete confirmation
+│   │   │   ├── FeedbackAnimation.tsx    # Created / Updated / Deleted micro-animations
+│   │   │   ├── FilterBar.tsx            # Search, Priority & Assignee filter bar
+│   │   │   ├── Header.tsx               # Stats, Live/Presence badges, Export & 500 Test
+│   │   │   ├── TaskCard.tsx             # Full-card draggable item with priority tag
+│   │   │   ├── TaskModal.tsx            # Create/Edit modal with assignee suggestions
+│   │   │   ├── Toast.tsx                # Rollback & status toast notifications
+│   │   │   └── UnassignedConfirmModal.tsx # Confirm creating task without assignee
+│   │   ├── hooks/
+│   │   │   ├── useBoard.ts              # Optimistic CRUD, rollback & SSE subscription
+│   │   │   └── useUrlState.ts           # Bidirectional URL query filter sync
+│   │   ├── api.ts                       # Fetch wrapper with x-client-id & VITE_API_URL
+│   │   ├── App.tsx                      # Root layout, modal orchestration & CSV/JSON export
+│   │   ├── index.css                    # Space Grotesk typography & animation keyframes
+│   │   ├── main.tsx                     # React entry point
+│   │   └── types.ts                     # Frontend Task, FilterState & BoardEvent types
+│   ├── Dockerfile                       # Multi-stage Vite build + NGINX runtime
+│   ├── nginx.conf                       # Static SPA hosting + /api & SSE proxy
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── vite.config.ts
+├── docker-compose.yml                   # Multi-container orchestration + SQLite volume
+├── package.json                         # Root monorepo helper scripts
+└── README.md
+```
+
+### System Architecture
+```mermaid
+flowchart LR
+    U1["Client Browser A (React + Vite)"] -->|"REST (POST/PATCH/DELETE + x-client-id)"| P["NGINX / Direct HTTPS"]
+    U2["Client Browser B (React + Vite)"] -->|"EventSource (GET /api/events)"| P
+    P -->|"/api/* & SSE Stream"| API["Express API Server (Node.js 22)"]
+    API -->|"O(1) Queries & Fractional Ordering"| DB[("SQLite (node:sqlite)")]
+    API -->|"Broadcast Events + Presence"| SSE["SSE Manager (20s Heartbeat)"]
+    SSE -->|"Push Updates (Echo Cancelled)"| P
+```
+
+### Optimistic Update & Real-Time Workflow
+```mermaid
+sequenceDiagram
+    participant C1 as Client A (UI)
+    participant API as Express + SQLite
+    participant C2 as Client B (SSE)
+
+    C1->>C1: Capture state snapshot & update UI immediately (0ms)
+    C1->>API: PATCH /api/tasks/:id (x-client-id: client-a)
+    alt Request Succeeds
+        API->>API: Persist update & refresh updatedAt
+        API-->>C1: 200 OK (canonical task)
+        API-->>C2: SSE TASK_UPDATED (senderId: client-a)
+        C2->>C2: Apply update if newer & not actively editing
+    else Request Fails (e.g. HTTP 500)
+        API-->>C1: 500 Internal Server Error
+        C1->>C1: Rollback to snapshot & show error Toast
+    end
+```
 
 ### Data Model (`Task`)
 ```typescript
@@ -156,6 +242,8 @@ type Task = {
 | `GET` | `/api/board` | Retrieves all columns and tasks sorted by position. |
 | `POST` | `/api/tasks` | Creates a new task and broadcasts `TASK_CREATED` via SSE. |
 | `PATCH` | `/api/tasks/:id` | Updates task fields/position and broadcasts `TASK_UPDATED`. |
+| `PATCH` | `/api/assignees/rename` | Renames an assignee across all matching tasks and broadcasts updates. |
 | `DELETE` | `/api/tasks/:id` | Deletes a task and broadcasts `TASK_DELETED`. |
-| `GET` | `/api/events` | SSE stream for real-time collaboration. |
+| `GET` | `/api/events` | SSE stream for real-time task events and live online presence. |
+| `POST` | `/api/chaos/toggle` | Toggles simulated HTTP 500 errors for testing optimistic rollback. |
 | `POST` | `/api/chaos/toggle`| Dev endpoint to toggle simulated HTTP 500 error mode. |
